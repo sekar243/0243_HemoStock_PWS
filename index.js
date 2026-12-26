@@ -7,7 +7,7 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Dokumentasi dapat diakses tanpa login dan tanpa koneksi database.
+app.get("/", (req, res) => res.redirect("/api-docs"));
 app.use(require("./docs/swagger"));
 
 let databaseReady = false;
