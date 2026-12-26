@@ -1,0 +1,2262 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HemoStock API",
+    "version": "1.0.0",
+    "description": "REST API pengelolaan persediaan kantong darah.\n\nCara mencoba: jalankan `POST /auth/login`, salin `access_token`, klik **Authorize**, tempel tokennya (tanpa kata Bearer), lalu coba endpoint lain. Endpoint bertanda (Admin) hanya untuk akun Admin."
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Server aktif (lokal atau Vercel)"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Dashboard"
+    },
+    {
+      "name": "Kantong Darah"
+    },
+    {
+      "name": "Golongan Darah"
+    },
+    {
+      "name": "Lokasi Penyimpanan"
+    },
+    {
+      "name": "Sumber Darah"
+    },
+    {
+      "name": "Pengguna"
+    }
+  ],
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Registrasi akun (selalu menjadi Petugas)",
+        "operationId": "register",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registrasi berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pesan"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Login dan mendapatkan token",
+        "operationId": "login",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Login berhasil."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LoginData"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Membuat access token baru",
+        "operationId": "refresh",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Token diperbarui."
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "access_token": {
+                          "type": "string",
+                          "example": "eyJhbGciOi..."
+                        }
+                      },
+                      "required": [
+                        "access_token"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Data akun yang sedang login",
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Pengguna"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/dashboard": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Ringkasan persediaan kantong darah",
+        "operationId": "dashboard",
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Dashboard"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/kantong": {
+      "get": {
+        "tags": [
+          "Kantong Darah"
+        ],
+        "summary": "Daftar dan cari kantong darah",
+        "operationId": "list_kantong",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Cari kode kantong",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id_golongan",
+            "in": "query",
+            "required": false,
+            "description": "Filter golongan darah",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id_lokasi",
+            "in": "query",
+            "required": false,
+            "description": "Filter lokasi penyimpanan",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Kantong"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Kantong Darah"
+        ],
+        "summary": "Tambah kantong darah",
+        "operationId": "create_kantong",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KantongInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Data disimpan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Data berhasil disimpan."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Kantong"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/kantong/{id}": {
+      "get": {
+        "tags": [
+          "Kantong Darah"
+        ],
+        "summary": "Detail kantong darah",
+        "operationId": "get_kantong",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Kantong"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Kantong Darah"
+        ],
+        "summary": "Ubah kantong darah",
+        "operationId": "update_kantong",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KantongInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Data diubah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Data berhasil disimpan."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Kantong"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Kantong Darah"
+        ],
+        "summary": "Hapus kantong darah (Admin)",
+        "operationId": "delete_kantong",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data dihapus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pesan"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/golongan": {
+      "get": {
+        "tags": [
+          "Golongan Darah"
+        ],
+        "summary": "Daftar dan cari golongan darah",
+        "operationId": "list_golongan",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Cari nama",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Golongan"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Golongan Darah"
+        ],
+        "summary": "Tambah golongan darah (Admin)",
+        "operationId": "create_golongan",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GolonganInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Data disimpan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Data berhasil disimpan."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Golongan"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/golongan/{id}": {
+      "get": {
+        "tags": [
+          "Golongan Darah"
+        ],
+        "summary": "Detail golongan darah",
+        "operationId": "get_golongan",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Golongan"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Golongan Darah"
+        ],
+        "summary": "Ubah golongan darah (Admin)",
+        "operationId": "update_golongan",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GolonganInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Data diubah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Data berhasil disimpan."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Golongan"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Golongan Darah"
+        ],
+        "summary": "Hapus golongan darah (Admin)",
+        "operationId": "delete_golongan",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data dihapus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pesan"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/lokasi": {
+      "get": {
+        "tags": [
+          "Lokasi Penyimpanan"
+        ],
+        "summary": "Daftar dan cari lokasi penyimpanan",
+        "operationId": "list_lokasi",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Cari nama",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Lokasi"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Lokasi Penyimpanan"
+        ],
+        "summary": "Tambah lokasi penyimpanan (Admin)",
+        "operationId": "create_lokasi",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LokasiInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Data disimpan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Data berhasil disimpan."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Lokasi"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/lokasi/{id}": {
+      "get": {
+        "tags": [
+          "Lokasi Penyimpanan"
+        ],
+        "summary": "Detail lokasi penyimpanan",
+        "operationId": "get_lokasi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Lokasi"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Lokasi Penyimpanan"
+        ],
+        "summary": "Ubah lokasi penyimpanan (Admin)",
+        "operationId": "update_lokasi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LokasiInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Data diubah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Data berhasil disimpan."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Lokasi"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Lokasi Penyimpanan"
+        ],
+        "summary": "Hapus lokasi penyimpanan (Admin)",
+        "operationId": "delete_lokasi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data dihapus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pesan"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/sumber": {
+      "get": {
+        "tags": [
+          "Sumber Darah"
+        ],
+        "summary": "Daftar dan cari sumber darah",
+        "operationId": "list_sumber",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Cari nama",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Sumber"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Sumber Darah"
+        ],
+        "summary": "Tambah sumber darah (Admin)",
+        "operationId": "create_sumber",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SumberInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Data disimpan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Data berhasil disimpan."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Sumber"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/sumber/{id}": {
+      "get": {
+        "tags": [
+          "Sumber Darah"
+        ],
+        "summary": "Detail sumber darah",
+        "operationId": "get_sumber",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Sumber"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Sumber Darah"
+        ],
+        "summary": "Ubah sumber darah (Admin)",
+        "operationId": "update_sumber",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SumberInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Data diubah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Data berhasil disimpan."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Sumber"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Sumber Darah"
+        ],
+        "summary": "Hapus sumber darah (Admin)",
+        "operationId": "delete_sumber",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data dihapus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pesan"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/pengguna": {
+      "get": {
+        "tags": [
+          "Pengguna"
+        ],
+        "summary": "Daftar dan cari pengguna (Admin)",
+        "operationId": "list_pengguna",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Cari nama atau username",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Pengguna"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Pengguna"
+        ],
+        "summary": "Tambah pengguna (Admin)",
+        "operationId": "create_pengguna",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PenggunaCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Data disimpan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Data berhasil disimpan."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Pengguna"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/pengguna/{id}": {
+      "get": {
+        "tags": [
+          "Pengguna"
+        ],
+        "summary": "Detail pengguna (Admin)",
+        "operationId": "get_pengguna",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Pengguna"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Pengguna"
+        ],
+        "summary": "Ubah pengguna (Admin)",
+        "operationId": "update_pengguna",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PenggunaUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Data diubah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Data berhasil disimpan."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Pengguna"
+                    }
+                  },
+                  "required": [
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Pengguna"
+        ],
+        "summary": "Hapus pengguna (Admin)",
+        "operationId": "delete_pengguna",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data dihapus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pesan"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "responses": {
+      "E400": {
+        "description": "Format JSON tidak valid",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Galat"
+            }
+          }
+        }
+      },
+      "E401": {
+        "description": "Belum login, token salah, atau sesi berakhir",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Galat"
+            }
+          }
+        }
+      },
+      "E403": {
+        "description": "Bukan Admin",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Galat"
+            }
+          }
+        }
+      },
+      "E404": {
+        "description": "Data tidak ditemukan",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Galat"
+            }
+          }
+        }
+      },
+      "E409": {
+        "description": "Bentrok dengan data lain (masih dipakai, atau aturan Admin)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Galat"
+            }
+          }
+        }
+      },
+      "E422": {
+        "description": "Isian tidak valid atau sudah terdaftar",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Galat"
+            }
+          }
+        }
+      },
+      "E500": {
+        "description": "Gangguan pada server",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Galat"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "RegisterRequest": {
+        "type": "object",
+        "properties": {
+          "nama": {
+            "type": "string",
+            "example": "Sekar",
+            "maxLength": 100
+          },
+          "username": {
+            "type": "string",
+            "example": "sekar",
+            "maxLength": 50
+          },
+          "password": {
+            "type": "string",
+            "example": "Contoh12345",
+            "format": "password",
+            "minLength": 8
+          },
+          "konfirmasi_password": {
+            "type": "string",
+            "example": "Contoh12345",
+            "format": "password",
+            "minLength": 8
+          }
+        },
+        "required": [
+          "nama",
+          "username",
+          "password",
+          "konfirmasi_password"
+        ]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "example": "admin"
+          },
+          "password": {
+            "type": "string",
+            "example": "Contoh12345",
+            "format": "password"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ]
+      },
+      "RefreshRequest": {
+        "type": "object",
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "example": "eyJhbGciOi..."
+          }
+        },
+        "required": [
+          "refresh_token"
+        ]
+      },
+      "Pengguna": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nama": {
+            "type": "string",
+            "example": "Administrator"
+          },
+          "username": {
+            "type": "string",
+            "example": "admin"
+          },
+          "role": {
+            "type": "string",
+            "example": "Admin",
+            "enum": [
+              "Admin",
+              "Petugas"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nama",
+          "username",
+          "role"
+        ]
+      },
+      "PenggunaCreate": {
+        "type": "object",
+        "properties": {
+          "nama": {
+            "type": "string",
+            "example": "Budi",
+            "maxLength": 100
+          },
+          "username": {
+            "type": "string",
+            "example": "budi",
+            "maxLength": 50
+          },
+          "password": {
+            "type": "string",
+            "example": "Contoh12345",
+            "format": "password",
+            "minLength": 8
+          },
+          "role": {
+            "type": "string",
+            "example": "Petugas",
+            "enum": [
+              "Admin",
+              "Petugas"
+            ]
+          }
+        },
+        "required": [
+          "nama",
+          "username",
+          "password",
+          "role"
+        ]
+      },
+      "PenggunaUpdate": {
+        "type": "object",
+        "properties": {
+          "nama": {
+            "type": "string",
+            "example": "Budi",
+            "maxLength": 100
+          },
+          "username": {
+            "type": "string",
+            "example": "budi",
+            "maxLength": 50
+          },
+          "password": {
+            "type": "string",
+            "example": "Contoh12345",
+            "format": "password",
+            "minLength": 8,
+            "description": "Opsional. Kosongkan jika kata sandi tidak diganti."
+          },
+          "role": {
+            "type": "string",
+            "example": "Petugas",
+            "enum": [
+              "Admin",
+              "Petugas"
+            ]
+          }
+        },
+        "required": [
+          "nama",
+          "username",
+          "role"
+        ]
+      },
+      "LoginData": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "example": "eyJhbGciOi..."
+          },
+          "refresh_token": {
+            "type": "string",
+            "example": "eyJhbGciOi..."
+          },
+          "user": {
+            "$ref": "#/components/schemas/Pengguna"
+          }
+        },
+        "required": [
+          "access_token",
+          "refresh_token",
+          "user"
+        ]
+      },
+      "GolonganInput": {
+        "type": "object",
+        "properties": {
+          "nama": {
+            "type": "string",
+            "example": "A+",
+            "maxLength": 5
+          }
+        },
+        "required": [
+          "nama"
+        ]
+      },
+      "Golongan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nama": {
+            "type": "string",
+            "example": "A+"
+          }
+        },
+        "required": [
+          "id",
+          "nama"
+        ]
+      },
+      "LokasiInput": {
+        "type": "object",
+        "properties": {
+          "nama": {
+            "type": "string",
+            "example": "Kulkas 1",
+            "maxLength": 100
+          },
+          "keterangan": {
+            "type": "string",
+            "example": "Ruang penyimpanan lantai 1"
+          }
+        },
+        "required": [
+          "nama"
+        ]
+      },
+      "Lokasi": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nama": {
+            "type": "string",
+            "example": "Kulkas 1"
+          },
+          "keterangan": {
+            "type": "string",
+            "example": "Ruang penyimpanan lantai 1",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "nama",
+          "keterangan"
+        ]
+      },
+      "SumberInput": {
+        "type": "object",
+        "properties": {
+          "nama": {
+            "type": "string",
+            "example": "PMI Kota Yogyakarta",
+            "maxLength": 100
+          },
+          "alamat": {
+            "type": "string",
+            "example": "Yogyakarta"
+          },
+          "kontak": {
+            "type": "string",
+            "example": "0274000000",
+            "maxLength": 30
+          }
+        },
+        "required": [
+          "nama",
+          "alamat",
+          "kontak"
+        ]
+      },
+      "Sumber": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nama": {
+            "type": "string",
+            "example": "PMI Kota Yogyakarta"
+          },
+          "alamat": {
+            "type": "string",
+            "example": "Yogyakarta"
+          },
+          "kontak": {
+            "type": "string",
+            "example": "0274000000"
+          }
+        },
+        "required": [
+          "id",
+          "nama",
+          "alamat",
+          "kontak"
+        ]
+      },
+      "KantongInput": {
+        "type": "object",
+        "properties": {
+          "kode_kantong": {
+            "type": "string",
+            "example": "KD-001",
+            "maxLength": 50
+          },
+          "id_golongan": {
+            "type": "integer",
+            "example": 1
+          },
+          "id_lokasi": {
+            "type": "integer",
+            "example": 1
+          },
+          "id_sumber": {
+            "type": "integer",
+            "example": 1
+          },
+          "tanggal_kedaluwarsa": {
+            "type": "string",
+            "example": "2027-01-31",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "example": "Tersedia",
+            "enum": [
+              "Tersedia",
+              "Kedaluwarsa",
+              "Tidak Tersedia"
+            ]
+          },
+          "foto_label": {
+            "type": "string",
+            "example": "https://example.com/label.jpg",
+            "maxLength": 255,
+            "description": "Opsional."
+          }
+        },
+        "required": [
+          "kode_kantong",
+          "id_golongan",
+          "id_lokasi",
+          "id_sumber",
+          "tanggal_kedaluwarsa",
+          "status"
+        ]
+      },
+      "Kantong": {
+        "type": "object",
+        "properties": {
+          "id_kantong": {
+            "type": "integer",
+            "example": 1
+          },
+          "kode_kantong": {
+            "type": "string",
+            "example": "KD-001"
+          },
+          "id_golongan": {
+            "type": "integer",
+            "example": 1
+          },
+          "nama_golongan": {
+            "type": "string",
+            "example": "A+"
+          },
+          "id_lokasi": {
+            "type": "integer",
+            "example": 1
+          },
+          "nama_lokasi": {
+            "type": "string",
+            "example": "Kulkas 1"
+          },
+          "id_sumber": {
+            "type": "integer",
+            "example": 1
+          },
+          "nama_sumber": {
+            "type": "string",
+            "example": "PMI Kota Yogyakarta"
+          },
+          "id_pengguna": {
+            "type": "integer",
+            "example": 1
+          },
+          "nama_pencatat": {
+            "type": "string",
+            "example": "Administrator"
+          },
+          "tanggal_kedaluwarsa": {
+            "type": "string",
+            "example": "2027-01-31",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "example": "Tersedia",
+            "enum": [
+              "Tersedia",
+              "Kedaluwarsa",
+              "Tidak Tersedia"
+            ]
+          },
+          "foto_label": {
+            "type": "string",
+            "example": "https://example.com/label.jpg",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id_kantong",
+          "kode_kantong",
+          "id_golongan",
+          "nama_golongan",
+          "id_lokasi",
+          "nama_lokasi",
+          "id_sumber",
+          "nama_sumber",
+          "id_pengguna",
+          "nama_pencatat",
+          "tanggal_kedaluwarsa",
+          "status",
+          "foto_label"
+        ]
+      },
+      "Dashboard": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "example": 10
+          },
+          "mendekati": {
+            "type": "integer",
+            "example": 2
+          },
+          "melewati": {
+            "type": "integer",
+            "example": 1
+          },
+          "batas_hari": {
+            "type": "integer",
+            "example": 7
+          },
+          "per_golongan": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nama_golongan": {
+                  "type": "string",
+                  "example": "A+"
+                },
+                "jumlah": {
+                  "type": "integer",
+                  "example": 4
+                }
+              },
+              "required": [
+                "nama_golongan",
+                "jumlah"
+              ]
+            }
+          }
+        },
+        "required": [
+          "total",
+          "mendekati",
+          "melewati",
+          "batas_hari",
+          "per_golongan"
+        ]
+      },
+      "Pesan": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Data berhasil dihapus."
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "Galat": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Periksa kembali data yang diisi."
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "example": {
+              "nama": "Nama wajib diisi."
+            }
+          }
+        },
+        "required": [
+          "message"
+        ]
+      }
+    }
+  }
+}
