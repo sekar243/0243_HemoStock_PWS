@@ -1,0 +1,37 @@
+const { body } = require("express-validator");
+
+const register = [
+    body("nama")
+        .trim()
+        .notEmpty()
+        .withMessage("Nama wajib diisi.")
+        .bail()
+        .isLength({ max: 100 })
+        .withMessage("Nama maksimal 100 karakter."),
+    body("username")
+        .trim()
+        .notEmpty()
+        .withMessage("Akun wajib diisi.")
+        .bail()
+        .isLength({ max: 50 })
+        .withMessage("Akun maksimal 50 karakter."),
+    body("password")
+        .notEmpty()
+        .withMessage("Kata sandi wajib diisi.")
+        .bail()
+        .isLength({ min: 8 })
+        .withMessage("Kata sandi minimal 8 karakter."),
+    body("konfirmasi_password")
+        .notEmpty()
+        .withMessage("Konfirmasi kata sandi wajib diisi.")
+        .bail()
+        .custom((value, { req }) => value === req.body.password)
+        .withMessage("Konfirmasi kata sandi tidak sama.")
+];
+
+const login = [
+    body("username").trim().notEmpty().withMessage("Akun wajib diisi."),
+    body("password").notEmpty().withMessage("Kata sandi wajib diisi.")
+];
+
+module.exports = { register, login };
